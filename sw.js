@@ -1,6 +1,6 @@
 // Service worker sederhana: menyimpan "kerangka" aplikasi agar tetap terbuka saat sinyal jelek.
 // Data listrik (Firebase) TIDAK disimpan, selalu diambil langsung.
-const CACHE = "wattwise-v1";
+const CACHE = "wattwise-v2";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
