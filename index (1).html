@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14365d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>WattWise</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#0e1b2c;--mut:#5b6b80;--line:#d9e1ec;--navy:#14365d;--amber:#f0a81a;--red:#d64545;--green:#23895f}
+[data-theme=dark]{--bg:#0a1320;--card:#11233a;--ink:#e8eef6;--mut:#93a7be;--line:#223a57;--navy:#0d2744;--amber:#f5b83a;--red:#ff6b6b;--green:#4cc38a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+header{background:var(--navy);color:#fff;padding:18px 0 34px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.25rem;letter-spacing:-.01em;margin-right:auto}
+.pill{font-size:.85rem;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;gap:8px}
+.pill:before{content:"";width:9px;height:9px;border-radius:50%;background:#9aa9bb}
+.pill.on:before{background:#4cd08d}.pill.demo:before{background:#f5b83a}.pill.off:before{background:#ff6b6b}
+.ibtn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;padding:5px 14px;font:inherit;font-size:.85rem;cursor:pointer}
+.big{margin:26px 0 4px;font-weight:700;line-height:1;letter-spacing:-.04em;font-size:clamp(3.6rem,15vw,8.5rem);color:#f5b83a}
+.big small{font-size:.28em;letter-spacing:0;margin-left:.2em;color:#cdd8e6;font-weight:500}
+.sub{color:#cdd8e6;margin:0}
+#alert{background:var(--red);color:#fff;padding:12px 0;font-weight:600}
+h2{font-size:1.15rem;margin:34px 0 12px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card.hot{border-color:var(--red);border-width:2px}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:.75rem;color:#fff;background:var(--red);border-radius:999px;padding:1px 9px}
+.rp{font-size:2.2rem;font-weight:700;letter-spacing:-.02em;margin:6px 0 4px}.rp small{font-size:.9rem;color:var(--mut);font-weight:500}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+.hot .bar i{background:var(--red)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:12px 0 10px}dt{font-size:.78rem;color:var(--mut)}dd{margin:0;font-weight:600}
+.rc{font-size:.9rem;color:var(--mut)}.rc b{color:var(--ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.charts{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.charts h3{font-size:.95rem;margin:0 0 8px}canvas{width:100%;height:210px;display:block}
+.stat{font-size:1.7rem;font-weight:700;letter-spacing:-.02em}.lbl{color:var(--mut);font-size:.88rem}
+.note{color:var(--mut);font-size:.88rem;margin:10px 0 0;max-width:70ch}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-top:34px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}
+.set{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));padding:8px 0 14px}
+label{display:block;font-size:.88rem;color:var(--mut)}
+input,select{width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=checkbox]{width:auto;margin-right:8px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;padding-bottom:14px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.btn.d{color:var(--red);border-color:var(--red)}
+footer{color:var(--mut);font-size:.85rem;padding:30px 0 40px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><span class="brand">WattWise</span><span id="pill" class="pill">Menghubungkan…</span><button class="ibtn" id="theme" type="button">Mode gelap</button></div>
+  <div class="big"><span id="tot">0</span><small>W</small></div>
+  <p class="sub" id="sub">Total daya semua kamar</p>
+ </div>
+</header>
+<div id="alert" role="alert" hidden><div class="wrap" id="alertTxt"></div></div>
+<main class="wrap">
+ <h2>Pemakaian per kamar</h2>
+ <div class="grid" id="rooms"></div>
+
+ <h2>Grafik</h2>
+ <div class="chips" id="chips" role="group" aria-label="Pilih data grafik"></div>
+ <div class="charts">
+  <div class="card"><h3>Daya langsung (60 pembacaan terakhir)</h3><canvas id="c1" role="img" aria-label="Grafik garis daya langsung"></canvas></div>
+  <div class="card"><h3>Energi harian, 7 hari terakhir (kWh)</h3><canvas id="c2" role="img" aria-label="Grafik batang energi harian"></canvas></div>
+ </div>
+
+ <h2>Estimasi biaya listrik</h2>
+ <div class="grid">
+  <div class="card"><div class="lbl">Hari ini</div><div class="stat" id="cD">Rp 0</div><div class="lbl" id="kD">0,00 kWh</div></div>
+  <div class="card"><div class="lbl">Bulan ini sampai sekarang</div><div class="stat" id="cM">Rp 0</div><div class="lbl" id="kM">0,00 kWh</div></div>
+  <div class="card"><div class="lbl">Proyeksi satu bulan</div><div class="stat" id="cP">Rp 0</div><div class="lbl" id="kP">0,00 kWh</div></div>
+ </div>
+ <p class="note">Biaya dihitung dari energi yang benar-benar terakumulasi (daya × waktu), dikali tarif per kWh. Proyeksi memakai rata-rata harian dari hari yang sudah tercatat penuh. Biaya belum termasuk pajak penerangan jalan dan biaya beban.</p>
+
+ <details>
+  <summary>Pengaturan</summary>
+  <div class="set">
+   <label>Sumber data
+    <select id="mode"><option value="demo">Demo (data simulasi)</option><option value="live">Perangkat ESP32</option></select></label>
+   <label>Alamat data perangkat (JSON)
+    <input id="url" type="url" placeholder="https://…/data"></label>
+   <label>Jumlah kamar<input id="rooms_n" type="number" min="1" max="6"></label>
+   <label>Golongan tarif
+    <select id="preset"><option value="1352">R1 900 VA-RTM (Rp 1.352/kWh)</option><option value="1444.7">R1 1.300 VA dan 2.200 VA (Rp 1.444,70/kWh)</option><option value="custom">Isi sendiri</option></select></label>
+   <label>Tarif (Rp per kWh)<input id="tariff" type="number" min="0" step="0.01"></label>
+   <label>Batas peringatan per kamar (W)<input id="limit" type="number" min="1"></label>
+   <label><span><input id="sound" type="checkbox">Bunyikan alarm saat melewati batas</span></label>
+  </div>
+  <p class="note">Mode perangkat membaca JSON dengan kolom <code>voltage, current, power, pf, frequency</code> (satu objek untuk satu kamar, atau larik untuk beberapa kamar). Halaman ini berjalan di HTTPS, sehingga browser memblokir alamat <code>http://</code> ke ESP32. Gunakan endpoint HTTPS atau layanan perantara, dan aktifkan CORS di sisi server.</p>
+  <div class="acts">
+   <button class="btn" id="spike" type="button">Uji peringatan (demo)</button>
+   <button class="btn" id="csv" type="button">Ekspor CSV</button>
+   <button class="btn d" id="wipe" type="button">Hapus data tersimpan</button>
+  </div>
+ </details>
+ <footer>WattWise, pemantau energi untuk kos-kosan, UMKM, dan rumah tangga.</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID'),kw=n=>n.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}),nm=n=>Math.round(n).toLocaleString('id-ID');
+const ld=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S=Object.assign({mode:'demo',url:'',rooms:3,tariff:1444.7,limit:900,sound:true},ld('ww_s',{}));
+let real=ld('ww_d',{}),demo={},live=[],hist=[],sel=-1,status='init',fails=0,alerted=new Set(),last=0,tk=0,spikeUntil=0,actx=null;
+const BASE=[260,430,140,320,200,380],store=()=>S.mode==='demo'?demo:real;
+const dk=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+function seedDemo(){demo={};const n=new Date();
+ for(let b=1;b<=7;b++){const d=new Date(n);d.setDate(n.getDate()-b);demo[dk(d)]=BASE.map(x=>+(x*24/1000*(.6+Math.random()*.5)).toFixed(3))}
+ const f=(n.getHours()+n.getMinutes()/60)/24;demo[dk(n)]=BASE.map(x=>x*24/1000*f*.8)}
+function demoSample(r){const t=Date.now()/1000;let p=BASE[r]*(1+.25*Math.sin(t/40+r)+(Math.random()-.5)*.1);
+ if(Math.sin(t/90+r*2)>.985)p*=2.6;if(r===0&&Date.now()<spikeUntil)p=S.limit*1.4;
+ const pf=.9+.06*Math.sin(t/55+r),v=220+3*Math.sin(t/30)+Math.random()*1.2;return{v,i:p/(v*pf),p,pf,f:50+(Math.random()-.5)*.2}}
+function norm(o){const g=(...k)=>{for(const x of k)if(o[x]!=null)return+o[x];return 0};
+ return{v:g('voltage','v','tegangan'),i:g('current','i','arus'),p:g('power','p','daya'),pf:g('pf','powerFactor','power_factor'),f:g('frequency','f','freq')}}
+
+async function tick(){
+ const now=Date.now(),dt=last?Math.min((now-last)/3600000,10/3600):0;last=now;let arr=null;
+ if(S.mode==='demo'){arr=[...Array(S.rooms)].map((_,r)=>demoSample(r));status='demo'}
+ else if(!S.url){status='nourl'}
+ else{try{const c=new AbortController(),to=setTimeout(()=>c.abort(),2500);const res=await fetch(S.url,{cache:'no-store',signal:c.signal});clearTimeout(to);
+   if(!res.ok)throw 0;const j=await res.json();const l=Array.isArray(j)?j:Array.isArray(j.rooms)?j.rooms:[j];
+   arr=l.slice(0,S.rooms).map(norm);fails=0;status='on'}catch(e){if(++fails>=3)status='off'}}
+ if(arr){live=arr;const k=dk(),st=store();st[k]=st[k]||[];arr.forEach((x,r)=>st[k][r]=(st[k][r]||0)+x.p/1000*dt);
+  hist.push(arr.map(x=>x.p));if(hist.length>60)hist.shift();if(S.mode==='live'&&++tk%15===0)sv('ww_d',real)}
+ render();setTimeout(tick,2000)}
+
+function buildRooms(){
+ $('#rooms').innerHTML=[...Array(S.rooms)].map((_,r)=>`<article class="card" data-r="${r}"><div class="rh"><b>Kamar ${r+1}</b><span class="tag" hidden>Melebihi batas</span></div>
+ <div class="rp"><span class="p">0</span> <small>W</small></div><div class="bar"><i></i></div>
+ <dl><div><dt>Tegangan</dt><dd class="v">0 V</dd></div><div><dt>Arus</dt><dd class="a">0 A</dd></div><div><dt>Faktor daya</dt><dd class="pf">0</dd></div><div><dt>Frekuensi</dt><dd class="f">0 Hz</dd></div></dl>
+ <div class="rc"><b class="k">0,00 kWh</b> hari ini, <b class="c">Rp 0</b></div></article>`).join('');
+ $('#chips').innerHTML=['Semua kamar',...[...Array(S.rooms)].map((_,r)=>'Kamar '+(r+1))].map((t,i)=>`<button type="button" class="chip" data-s="${i-1}" aria-pressed="${i-1===sel}">${t}</button>`).join('');
+ if(sel>=S.rooms)sel=-1}
+const sumDay=(a,r)=>a?(r<0?a.reduce((s,x)=>s+(x||0),0):(a[r]||0)):0;
+
+function render(){
+ const st=store(),k=dk(),today=st[k]||[],lim=S.limit;let tot=0,over=[];
+ live.forEach((x,r)=>{tot+=x.p;const c=document.querySelector(`[data-r="${r}"]`);if(!c)return;const hot=x.p>lim;if(hot)over.push(r);
+  c.classList.toggle('hot',hot);c.querySelector('.tag').hidden=!hot;c.querySelector('.p').textContent=nm(x.p);
+  c.querySelector('.bar i').style.width=Math.min(100,x.p/lim*100)+'%';c.querySelector('.v').textContent=x.v.toFixed(1)+' V';
+  c.querySelector('.a').textContent=x.i.toFixed(2)+' A';c.querySelector('.pf').textContent=x.pf.toFixed(2);c.querySelector('.f').textContent=x.f.toFixed(1)+' Hz';
+  const e=today[r]||0;c.querySelector('.k').textContent=kw(e)+' kWh';c.querySelector('.c').textContent=rp(e*S.tariff)})
+ $('#tot').textContent=nm(tot);
+ const T={init:['Menghubungkan…',''],demo:['Mode demo: data simulasi','demo'],on:['Terhubung ke perangkat','on'],off:['Perangkat tidak merespons. Periksa Wi-Fi ESP32 dan alamat data.','off'],nourl:['Alamat data belum diisi. Buka Pengaturan.','off']}[status];
+ const p=$('#pill');p.textContent=T[0];p.className='pill '+T[1];
+ const eD=sumDay(today,-1);$('#sub').textContent=`Total ${S.rooms} kamar. Hari ini ${kw(eD)} kWh, ${rp(eD*S.tariff)}.`;
+ const al=$('#alert');al.hidden=!over.length;
+ if(over.length){$('#alertTxt').textContent=over.map(r=>`Kamar ${r+1}: ${nm(live[r].p)} W (batas ${nm(lim)} W)`).join('. ');
+  if(S.sound&&over.some(r=>!alerted.has(r)))beep()}alerted=new Set(over);
+ // biaya
+ const pre=k.slice(0,7);let mS=0;Object.keys(st).forEach(d=>{if(d.startsWith(pre))mS+=sumDay(st[d],-1)});
+ const past=Object.keys(st).filter(d=>d<k).sort().slice(-30).map(d=>sumDay(st[d],-1));
+ const n=new Date(),frac=Math.max((n.getHours()+n.getMinutes()/60)/24,.04),avg=past.length?past.reduce((a,b)=>a+b,0)/past.length:eD/frac;
+ const dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),pj=avg*dim;
+ $('#cD').textContent=rp(eD*S.tariff);$('#kD').textContent=kw(eD)+' kWh';$('#cM').textContent=rp(mS*S.tariff);$('#kM').textContent=kw(mS)+' kWh';
+ $('#cP').textContent=rp(pj*S.tariff);$('#kP').textContent=kw(pj)+' kWh per '+dim+' hari';
+ charts()}
+
+function cv(c){const d=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*d;c.height=h*d;const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.font='12px system-ui,sans-serif';return[x,w,h]}
+function charts(){
+ const mut=css('--mut'),line=css('--line'),amb=css('--amber'),red=css('--red'),navy=css('--navy');
+ // garis
+ let [x,w,h]=cv($('#c1')),data=hist.map(a=>sel<0?a.reduce((s,v)=>s+v,0):(a[sel]||0)),L=sel<0?S.limit*S.rooms:S.limit,mx=Math.max(L,...data,1)*1.1,pl=44,pb=18,gw=w-pl-6,gh=h-pb-6;
+ x.fillStyle=mut;x.strokeStyle=line;x.lineWidth=1;
+ for(let g=0;g<=3;g++){const y=6+gh*(1-g/3);x.beginPath();x.moveTo(pl,y);x.lineTo(w-6,y);x.stroke();x.textAlign='right';x.fillText(nm(mx*g/3),pl-6,y+4)}
+ x.setLineDash([5,4]);x.strokeStyle=red;const ly=6+gh*(1-L/mx);x.beginPath();x.moveTo(pl,ly);x.lineTo(w-6,ly);x.stroke();x.setLineDash([]);
+ if(data.length>1){const sx=i=>pl+gw*i/59+gw*(60-data.length)/59*0,pxy=v=>6+gh*(1-v/mx);
+  x.beginPath();data.forEach((v,i)=>{const X=pl+gw*(i+60-data.length)/59;i?x.lineTo(X,pxy(v)):x.moveTo(X,pxy(v))});x.strokeStyle=amb;x.lineWidth=2.5;x.stroke()}
+ else{x.textAlign='center';x.fillText('Menunggu data…',w/2,h/2)}
+ // batang
+ [x,w,h]=cv($('#c2'));const st=store(),days=[];for(let b=6;b>=0;b--){const d=new Date();d.setDate(d.getDate()-b);days.push([d,sumDay(st[dk(d)],sel)])}
+ const m2=Math.max(...days.map(d=>d[1]),.01)*1.2,bw=(w-pl-6)/7;x.fillStyle=mut;x.strokeStyle=line;
+ for(let g=0;g<=3;g++){const y=6+gh*(1-g/3);x.beginPath();x.moveTo(pl,y);x.lineTo(w-6,y);x.stroke();x.textAlign='right';x.fillText((m2*g/3).toFixed(1),pl-6,y+4)}
+ days.forEach(([d,v],i)=>{const bh=gh*v/m2,X=pl+bw*i+bw*.18;x.fillStyle=i===6?amb:navy;x.fillRect(X,6+gh-bh,bw*.64,bh);
+  x.fillStyle=mut;x.textAlign='center';x.fillText(d.toLocaleDateString('id-ID',{weekday:'short'}),X+bw*.32,h-4);if(v>0)x.fillText(v.toFixed(1),X+bw*.32,6+gh-bh-4)})}
+
+function beep(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+.35)}catch(e){}}
+function save(){sv('ww_s',S)}
+function fill(){$('#mode').value=S.mode;$('#url').value=S.url;$('#rooms_n').value=S.rooms;$('#tariff').value=S.tariff;$('#limit').value=S.limit;$('#sound').checked=S.sound;
+ $('#preset').value=['1352','1444.7'].includes(String(S.tariff))?String(S.tariff):'custom'}
+function reset(){live=[];hist=[];last=0;fails=0;alerted=new Set();status='init';if(S.mode==='demo')seedDemo()}
+$('#mode').onchange=e=>{S.mode=e.target.value;save();reset();render()};
+$('#url').onchange=e=>{S.url=e.target.value.trim();save();fails=0};
+$('#rooms_n').onchange=e=>{S.rooms=Math.min(6,Math.max(1,+e.target.value||1));e.target.value=S.rooms;save();reset();buildRooms()};
+$('#preset').onchange=e=>{if(e.target.value!=='custom'){S.tariff=+e.target.value;$('#tariff').value=S.tariff;save()}};
+$('#tariff').onchange=e=>{S.tariff=Math.max(0,+e.target.value||0);fill();save()};
+$('#limit').onchange=e=>{S.limit=Math.max(1,+e.target.value||1);save()};
+$('#sound').onchange=e=>{S.sound=e.target.checked;save();if(S.sound)beep()};
+$('#spike').onclick=()=>{if(S.mode!=='demo'){alert('Uji peringatan hanya tersedia di mode demo.');return}spikeUntil=Date.now()+15000};
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;sel=+b.dataset.s;[...$('#chips').children].forEach(c=>c.setAttribute('aria-pressed',c===b));charts()};
+$('#csv').onclick=()=>{const st=store(),rows=['tanggal,kamar,kWh,biaya_rp'];Object.keys(st).sort().forEach(d=>(st[d]||[]).forEach((v,r)=>rows.push(`${d},Kamar ${r+1},${(v||0).toFixed(3)},${Math.round((v||0)*S.tariff)}`)));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='wattwise-'+S.mode+'.csv';a.click()};
+$('#wipe').onclick=()=>{if(confirm('Hapus semua riwayat energi yang tersimpan di browser ini?')){real={};sv('ww_d',real);if(S.mode==='demo')seedDemo();render()}};
+function theme(t){document.documentElement.dataset.theme=t;$('#theme').textContent=t==='dark'?'Mode terang':'Mode gelap';sv('ww_t',t);charts()}
+$('#theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+addEventListener('resize',charts);
+document.documentElement.dataset.theme=ld('ww_t',matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+$('#theme').textContent=document.documentElement.dataset.theme==='dark'?'Mode terang':'Mode gelap';
+fill();seedDemo();buildRooms();tick();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
